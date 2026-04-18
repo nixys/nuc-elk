@@ -1,0 +1,118 @@
+nameOverride: elk-platform
+
+commonLabels:
+  team: platform
+
+commonAnnotations:
+  owner: common-layer
+
+generic:
+  labels:
+    platform: observability
+    tier: shared
+  annotations:
+    note: inherited
+
+apiVersions:
+  elasticsearch: custom.elasticsearch.io/v1alpha1
+  logstash: custom.logstash.io/v1alpha1
+
+global:
+  apiVersions:
+    eckKibana: custom.kibana.io/v1alpha2
+    eckApmServer: custom.apm.io/v1alpha1
+
+elasticsearches:
+  edge-cluster:
+    namespace: edge-observability
+    labels:
+      component: elasticsearch
+      tier: edge
+    annotations:
+      note: external
+    spec:
+      version: 9.2.0
+      nodeSets:
+        - name: default
+          count: 1
+
+kibanas:
+  edge:
+    name: '{{ .Release.Name }}-edge-ui'
+    namespace: app-observability
+    labels:
+      component: kibana
+    annotations:
+      note: public
+    spec:
+      version: 9.2.0
+      count: 1
+      elasticsearchRef:
+        name: edge-cluster
+
+apmservers:
+  edge-apm:
+    namespace: app-observability
+    labels:
+      component: apm
+    annotations:
+      note: apm
+    spec:
+      version: 9.2.0
+      count: 1
+      elasticsearchRef:
+        name: edge-cluster
+
+agents:
+  edge-agent:
+    namespace: app-observability
+    labels:
+      component: agent
+    spec:
+      version: 9.2.0
+      mode: standalone
+
+beats:
+  edge-beat:
+    namespace: app-observability
+    labels:
+      component: beat
+    spec:
+      type: filebeat
+      version: 9.2.0
+
+elasticmapsservers:
+  edge-maps:
+    namespace: app-observability
+    labels:
+      component: maps
+    spec:
+      version: 9.2.0
+      count: 1
+      elasticsearchRef:
+        name: edge-cluster
+
+enterprisesearches:
+  edge-search:
+    namespace: app-observability
+    labels:
+      component: enterprise-search
+    spec:
+      version: 9.2.0
+      count: 1
+      elasticsearchRef:
+        name: edge-cluster
+
+logstashes:
+  edge-logstash:
+    namespace: app-observability
+    labels:
+      component: logstash
+    annotations:
+      note: ingest
+    spec:
+      version: 9.2.0
+      count: 1
+      elasticsearchRefs:
+        - clusterName: edge
+          name: edge-cluster

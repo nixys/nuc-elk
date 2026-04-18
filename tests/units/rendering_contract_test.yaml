@@ -1,0 +1,167 @@
+suite: rendering contract
+templates:
+  - templates/agent.yml
+  - templates/apmserver.yml
+  - templates/beat.yml
+  - templates/elasticsearch.yml
+  - templates/elasticmapsserver.yml
+  - templates/enterprisesearch.yml
+  - templates/kibana.yml
+  - templates/logstash.yml
+release:
+  name: unit-test
+  namespace: unit-namespace
+
+tests:
+  - it: renders no documents by default for all supported templates
+    asserts:
+      - hasDocuments:
+          count: 0
+        template: templates/agent.yml
+      - hasDocuments:
+          count: 0
+        template: templates/apmserver.yml
+      - hasDocuments:
+          count: 0
+        template: templates/beat.yml
+      - hasDocuments:
+          count: 0
+        template: templates/elasticsearch.yml
+      - hasDocuments:
+          count: 0
+        template: templates/elasticmapsserver.yml
+      - hasDocuments:
+          count: 0
+        template: templates/enterprisesearch.yml
+      - hasDocuments:
+          count: 0
+        template: templates/kibana.yml
+      - hasDocuments:
+          count: 0
+        template: templates/logstash.yml
+
+  - it: applies common and generic metadata for Elasticsearch without forcing chart prefix
+    values:
+      - values/rendering_contract.values.yaml
+    template: templates/elasticsearch.yml
+    documentSelector:
+      path: metadata.name
+      value: edge-cluster
+    asserts:
+      - equal:
+          path: apiVersion
+          value: custom.elasticsearch.io/v1alpha1
+      - equal:
+          path: metadata.namespace
+          value: edge-observability
+      - equal:
+          path: metadata.labels["app.kubernetes.io/name"]
+          value: elk-platform
+      - equal:
+          path: metadata.labels.team
+          value: platform
+      - equal:
+          path: metadata.labels.platform
+          value: observability
+      - equal:
+          path: metadata.labels.component
+          value: elasticsearch
+      - equal:
+          path: metadata.labels.tier
+          value: edge
+      - equal:
+          path: metadata.annotations.owner
+          value: common-layer
+      - equal:
+          path: metadata.annotations.note
+          value: external
+
+  - it: applies legacy global apiVersion override for Kibana and renders tpl names
+    values:
+      - values/rendering_contract.values.yaml
+    template: templates/kibana.yml
+    documentSelector:
+      path: metadata.name
+      value: unit-test-edge-ui
+    asserts:
+      - equal:
+          path: apiVersion
+          value: custom.kibana.io/v1alpha2
+      - equal:
+          path: metadata.namespace
+          value: app-observability
+      - equal:
+          path: metadata.labels.component
+          value: kibana
+      - equal:
+          path: metadata.annotations.note
+          value: public
+      - equal:
+          path: spec.elasticsearchRef.name
+          value: edge-cluster
+
+  - it: applies legacy global apiVersion override for ApmServer
+    values:
+      - values/rendering_contract.values.yaml
+    template: templates/apmserver.yml
+    documentSelector:
+      path: metadata.name
+      value: edge-apm
+    asserts:
+      - equal:
+          path: apiVersion
+          value: custom.apm.io/v1alpha1
+      - equal:
+          path: metadata.namespace
+          value: app-observability
+      - equal:
+          path: metadata.labels.component
+          value: apm
+
+  - it: applies apiVersion override for Logstash from top-level apiVersions
+    values:
+      - values/rendering_contract.values.yaml
+    template: templates/logstash.yml
+    documentSelector:
+      path: metadata.name
+      value: edge-logstash
+    asserts:
+      - equal:
+          path: apiVersion
+          value: custom.logstash.io/v1alpha1
+      - equal:
+          path: metadata.annotations.note
+          value: ingest
+
+  - it: preserves metadata merging for the rest of supported kinds
+    values:
+      - values/rendering_contract.values.yaml
+    asserts:
+      - containsDocument:
+          kind: Agent
+          apiVersion: agent.k8s.elastic.co/v1alpha1
+          name: edge-agent
+          namespace: app-observability
+          any: true
+        template: templates/agent.yml
+      - containsDocument:
+          kind: Beat
+          apiVersion: beat.k8s.elastic.co/v1beta1
+          name: edge-beat
+          namespace: app-observability
+          any: true
+        template: templates/beat.yml
+      - containsDocument:
+          kind: ElasticMapsServer
+          apiVersion: maps.k8s.elastic.co/v1alpha1
+          name: edge-maps
+          namespace: app-observability
+          any: true
+        template: templates/elasticmapsserver.yml
+      - containsDocument:
+          kind: EnterpriseSearch
+          apiVersion: enterprisesearch.k8s.elastic.co/v1
+          name: edge-search
+          namespace: app-observability
+          any: true
+        template: templates/enterprisesearch.yml

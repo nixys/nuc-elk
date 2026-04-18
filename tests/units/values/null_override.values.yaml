@@ -1,0 +1,5 @@
+elasticsearches:
+  logging: null
+
+kibanas:
+  logging-ui: null

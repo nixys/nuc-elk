@@ -1,0 +1,7 @@
+elasticsearches:
+  - name: invalid-contract
+    spec:
+      version: 9.2.0
+      nodeSets:
+        - name: default
+          count: 1

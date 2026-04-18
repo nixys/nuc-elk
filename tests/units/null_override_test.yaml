@@ -1,0 +1,56 @@
+suite: null override contract
+templates:
+  - templates/elasticsearch.yml
+  - templates/kibana.yml
+  - templates/logstash.yml
+release:
+  name: unit-test
+  namespace: unit-namespace
+
+tests:
+  - it: suppresses selected default resources while keeping sibling documents in the same template
+    values:
+      - values/example.values.yaml
+      - values/null_override.values.yaml
+    asserts:
+      - hasDocuments:
+          count: 1
+        template: templates/elasticsearch.yml
+      - hasDocuments:
+          count: 1
+        template: templates/kibana.yml
+      - containsDocument:
+          kind: Elasticsearch
+          apiVersion: elasticsearch.k8s.elastic.co/v1
+          name: analytics
+          namespace: observability
+          any: true
+        template: templates/elasticsearch.yml
+      - containsDocument:
+          kind: Kibana
+          apiVersion: kibana.k8s.elastic.co/v1
+          name: analytics-ui
+          namespace: observability
+          any: true
+        template: templates/kibana.yml
+
+  - it: keeps unrelated resources untouched after null overrides
+    values:
+      - values/example.values.yaml
+      - values/null_override.values.yaml
+    template: templates/logstash.yml
+    asserts:
+      - hasDocuments:
+          count: 2
+      - containsDocument:
+          kind: Logstash
+          apiVersion: logstash.k8s.elastic.co/v1alpha1
+          name: ingest-main
+          namespace: unit-namespace
+          any: true
+      - containsDocument:
+          kind: Logstash
+          apiVersion: logstash.k8s.elastic.co/v1alpha1
+          name: ingest-edge
+          namespace: observability
+          any: true

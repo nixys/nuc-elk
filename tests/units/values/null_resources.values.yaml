@@ -1,0 +1,23 @@
+agents:
+  null-agent: null
+
+apmservers:
+  null-apm: null
+
+beats:
+  null-beat: null
+
+elasticsearches:
+  null-elasticsearch: null
+
+elasticmapsservers:
+  null-maps: null
+
+enterprisesearches:
+  null-enterprise-search: null
+
+kibanas:
+  null-kibana: null
+
+logstashes:
+  null-logstash: null

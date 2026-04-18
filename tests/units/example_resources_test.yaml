@@ -1,0 +1,149 @@
+suite: example resources
+templates:
+  - templates/agent.yml
+  - templates/apmserver.yml
+  - templates/beat.yml
+  - templates/elasticsearch.yml
+  - templates/elasticmapsserver.yml
+  - templates/enterprisesearch.yml
+  - templates/kibana.yml
+  - templates/logstash.yml
+release:
+  name: unit-test
+  namespace: unit-namespace
+
+tests:
+  - it: renders two documents for every supported ECK resource template
+    values:
+      - values/example.values.yaml
+    asserts:
+      - hasDocuments:
+          count: 2
+        template: templates/agent.yml
+      - hasDocuments:
+          count: 2
+        template: templates/apmserver.yml
+      - hasDocuments:
+          count: 2
+        template: templates/beat.yml
+      - hasDocuments:
+          count: 2
+        template: templates/elasticsearch.yml
+      - hasDocuments:
+          count: 2
+        template: templates/elasticmapsserver.yml
+      - hasDocuments:
+          count: 2
+        template: templates/enterprisesearch.yml
+      - hasDocuments:
+          count: 2
+        template: templates/kibana.yml
+      - hasDocuments:
+          count: 2
+        template: templates/logstash.yml
+
+  - it: renders expected example manifests without chart-name prefixes
+    values:
+      - values/example.values.yaml
+    asserts:
+      - containsDocument:
+          kind: Agent
+          apiVersion: agent.k8s.elastic.co/v1alpha1
+          name: fleet-agent
+          namespace: observability
+          any: true
+        template: templates/agent.yml
+      - containsDocument:
+          kind: ApmServer
+          apiVersion: apm.k8s.elastic.co/v1
+          name: platform-apm
+          namespace: unit-namespace
+          any: true
+        template: templates/apmserver.yml
+      - containsDocument:
+          kind: Beat
+          apiVersion: beat.k8s.elastic.co/v1beta1
+          name: filebeat
+          namespace: unit-namespace
+          any: true
+        template: templates/beat.yml
+      - containsDocument:
+          kind: Elasticsearch
+          apiVersion: elasticsearch.k8s.elastic.co/v1
+          name: logging
+          namespace: unit-namespace
+          any: true
+        template: templates/elasticsearch.yml
+      - containsDocument:
+          kind: ElasticMapsServer
+          apiVersion: maps.k8s.elastic.co/v1alpha1
+          name: maps-main
+          namespace: unit-namespace
+          any: true
+        template: templates/elasticmapsserver.yml
+      - containsDocument:
+          kind: EnterpriseSearch
+          apiVersion: enterprisesearch.k8s.elastic.co/v1
+          name: search-main
+          namespace: unit-namespace
+          any: true
+        template: templates/enterprisesearch.yml
+      - containsDocument:
+          kind: Kibana
+          apiVersion: kibana.k8s.elastic.co/v1
+          name: logging-ui
+          namespace: unit-namespace
+          any: true
+        template: templates/kibana.yml
+      - containsDocument:
+          kind: Logstash
+          apiVersion: logstash.k8s.elastic.co/v1alpha1
+          name: ingest-main
+          namespace: unit-namespace
+          any: true
+        template: templates/logstash.yml
+
+  - it: renders Elasticsearch examples
+    values:
+      - values/example.values.yaml
+    template: templates/elasticsearch.yml
+    documentSelector:
+      path: metadata.name
+      value: analytics
+    asserts:
+      - equal:
+          path: metadata.namespace
+          value: observability
+      - equal:
+          path: spec.nodeSets[0].name
+          value: hot
+
+  - it: renders Kibana examples
+    values:
+      - values/example.values.yaml
+    template: templates/kibana.yml
+    documentSelector:
+      path: metadata.name
+      value: logging-ui
+    asserts:
+      - equal:
+          path: spec.elasticsearchRef.name
+          value: logging
+      - equal:
+          path: metadata.labels.component
+          value: kibana
+
+  - it: renders Agent examples
+    values:
+      - values/example.values.yaml
+    template: templates/agent.yml
+    documentSelector:
+      path: metadata.name
+      value: fleet-agent
+    asserts:
+      - equal:
+          path: spec.mode
+          value: fleet
+      - equal:
+          path: spec.fleetServerEnabled
+          value: true

@@ -1,0 +1,50 @@
+---
+apiVersion: v2
+appVersion: 3.3.2
+description: Helm chart for rendering Elastic Cloud on Kubernetes custom resources
+name: nuc-elk
+type: application
+version: 1.0.0
+icon: https://registry.nixys.ru/logo.png
+home: https://github.com/nixys/nuc-elk
+keywords:
+  - elastic
+  - cloud-on-k8s
+  - eck
+  - elasticsearch
+  - kibana
+  - apm
+  - beats
+  - logstash
+  - helm
+  - universal-chart
+maintainers:
+  - name: Nixys Team
+    email: hello@nixys.io
+  - name: Peter Rukin
+    email: p.rukin@nixys.ru
+  - name: Vyacheslav Vorobev
+    email: v.vorobyov@nixys.ru
+annotations:
+  artifacthub.io/category: integration-delivery
+  artifacthub.io/prerelease: "false"
+  artifacthub.io/license: Apache License 2.0
+  artifacthub.io/links:  |
+    - name: Home
+      url: https://nixys.io
+    - name: Source
+      url: https://github.com/nixys/nuc-elk
+    - name: Elastic Cloud on Kubernetes
+      url: https://github.com/elastic/cloud-on-k8s
+    - name: Core Helm Chart
+      url: https://github.com/nixys/nxs-universal-chart
+  artifacthub.io/changes: |
+    - kind: added
+      description: "Initial chart release for Elastic Cloud on Kubernetes custom resources"
+  artifacthub.io/recommendations: |
+    - url: https://nixys.io
+    - url: https://github.com/nixys/nuc-elk
+    - url: https://github.com/elastic/cloud-on-k8s
+  artifacthub.io/signKey: |
+    fingerprint: 332FCD67C8B83C68B5AE67884856BB650E18E5427465417E1BC62ED1C417F3BE
+    url: https://registry.nixys.io/signkey/cosign.pub

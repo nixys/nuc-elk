@@ -1,93 +1,210 @@
 # NUC ELK
 
+[![Artifact Hub](https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/nuc-elk)](https://artifacthub.io/packages/search?repo=nuc-elk)
 
+Helm chart for rendering Elastic Cloud on Kubernetes (ECK) custom resources from declarative values.
 
-## Getting started
+The chart does not install ECK CRDs. It only renders custom resources for clusters where the corresponding ECK CRDs are already present.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Quick Start
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+Install the chart:
 
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://git.nixys.ru/apps/nuc-subcharts/nuc-elk.git
-git branch -M main
-git push -uf origin main
+```bash
+helm install nuc-elk oci://registry.nixys.ru/nuc/nuc-elk \
+  --namespace observability \
+  --create-namespace
 ```
 
-## Integrate with your tools
+Install the local README generator hook:
 
-- [ ] [Set up project integrations](https://git.nixys.ru/apps/nuc-subcharts/nuc-elk/-/settings/integrations)
+```bash
+pre-commit install
+pre-commit install-hooks
+```
 
-## Collaborate with your team
+## Supported Resources
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+The chart can render these ECK kinds:
 
-## Test and Deploy
+- `Elasticsearch`
+- `Kibana`
+- `ApmServer`
+- `Beat`
+- `Agent`
+- `EnterpriseSearch`
+- `ElasticMapsServer`
+- `Logstash`
 
-Use the built-in continuous integration in GitLab.
+Support for individual fields still depends on the ECK CRDs installed in the target cluster.
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+## Values Model
 
-***
+Each top-level map in [values.yaml](values.yaml) maps to one resource kind:
 
-# Editing this README
+- `elasticsearches`
+- `kibanas`
+- `apmservers`
+- `beats`
+- `agents`
+- `enterprisesearches`
+- `elasticmapsservers`
+- `logstashes`
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+Per-resource controls:
 
-## Suggestions for a good README
+| Field | Required | Description |
+|-------|----------|-------------|
+| `name` | no | Explicit resource name override. By default the top-level key is used as `metadata.name`. |
+| `namespace` | no | Namespace override; defaults to release namespace. |
+| `labels` | no | Labels merged on top of chart labels and common labels. |
+| `annotations` | no | Annotations merged on top of common annotations. |
+| `apiVersion` | no | API version override for a single resource. |
+| `spec` | no | Raw resource `spec` rendered as-is. |
+| `status` | no | Optional raw `status` block for fixtures/synthetic manifests. |
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Global controls:
 
-## Name
-Choose a self-explaining name for your project.
+- `nameOverride`
+- `generic.labels`
+- `generic.annotations`
+- `apiVersions.*`
+- `global.apiVersions.eck*` legacy overrides
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+## Helm Values
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+This section is generated from [values.yaml](values.yaml) by `helm-docs`. Edit [values.yaml](values.yaml) comments or [docs/README.md.gotmpl](docs/README.md.gotmpl), then run `pre-commit run helm-docs --all-files` to refresh it.
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| agents | object | `{"__helm_docs_example__":{"annotations":{},"apiVersion":"agent.k8s.elastic.co/v1alpha1","labels":{},"name":"documentation-placeholder","namespace":"documentation-placeholder","spec":{},"status":{}}}` | Agent resources keyed by resource name. |
+| agents.__helm_docs_example__.annotations | object | `{}` | Additional annotations merged with common annotations. |
+| agents.__helm_docs_example__.apiVersion | string | `"agent.k8s.elastic.co/v1alpha1"` | Optional apiVersion override for this single resource. |
+| agents.__helm_docs_example__.labels | object | `{}` | Additional labels merged with chart and common labels. |
+| agents.__helm_docs_example__.name | string | `"documentation-placeholder"` | Optional explicit metadata.name override. |
+| agents.__helm_docs_example__.namespace | string | `"documentation-placeholder"` | Optional namespace override. Defaults to `.Release.Namespace`. |
+| agents.__helm_docs_example__.spec | object | `{}` | Raw ECK `spec` block rendered as-is. |
+| agents.__helm_docs_example__.status | object | `{}` | Optional raw `status` block for fixtures/tests. |
+| apiVersions.agent | string | `"agent.k8s.elastic.co/v1alpha1"` |  |
+| apiVersions.apmServer | string | `"apm.k8s.elastic.co/v1"` |  |
+| apiVersions.beat | string | `"beat.k8s.elastic.co/v1beta1"` |  |
+| apiVersions.elasticMapsServer | string | `"maps.k8s.elastic.co/v1alpha1"` |  |
+| apiVersions.elasticsearch | string | `"elasticsearch.k8s.elastic.co/v1"` |  |
+| apiVersions.enterpriseSearch | string | `"enterprisesearch.k8s.elastic.co/v1"` |  |
+| apiVersions.kibana | string | `"kibana.k8s.elastic.co/v1"` |  |
+| apiVersions.logstash | string | `"logstash.k8s.elastic.co/v1alpha1"` |  |
+| apmservers | object | `{"__helm_docs_example__":{"annotations":{},"apiVersion":"apm.k8s.elastic.co/v1","labels":{},"name":"documentation-placeholder","namespace":"documentation-placeholder","spec":{},"status":{}}}` | ApmServer resources keyed by resource name. |
+| apmservers.__helm_docs_example__.annotations | object | `{}` | Additional annotations merged with common annotations. |
+| apmservers.__helm_docs_example__.apiVersion | string | `"apm.k8s.elastic.co/v1"` | Optional apiVersion override for this single resource. |
+| apmservers.__helm_docs_example__.labels | object | `{}` | Additional labels merged with chart and common labels. |
+| apmservers.__helm_docs_example__.name | string | `"documentation-placeholder"` | Optional explicit metadata.name override. |
+| apmservers.__helm_docs_example__.namespace | string | `"documentation-placeholder"` | Optional namespace override. Defaults to `.Release.Namespace`. |
+| apmservers.__helm_docs_example__.spec | object | `{}` | Raw ECK `spec` block rendered as-is. |
+| apmservers.__helm_docs_example__.status | object | `{}` | Optional raw `status` block for fixtures/tests. |
+| beats | object | `{"__helm_docs_example__":{"annotations":{},"apiVersion":"beat.k8s.elastic.co/v1beta1","labels":{},"name":"documentation-placeholder","namespace":"documentation-placeholder","spec":{},"status":{}}}` | Beat resources keyed by resource name. |
+| beats.__helm_docs_example__.annotations | object | `{}` | Additional annotations merged with common annotations. |
+| beats.__helm_docs_example__.apiVersion | string | `"beat.k8s.elastic.co/v1beta1"` | Optional apiVersion override for this single resource. |
+| beats.__helm_docs_example__.labels | object | `{}` | Additional labels merged with chart and common labels. |
+| beats.__helm_docs_example__.name | string | `"documentation-placeholder"` | Optional explicit metadata.name override. |
+| beats.__helm_docs_example__.namespace | string | `"documentation-placeholder"` | Optional namespace override. Defaults to `.Release.Namespace`. |
+| beats.__helm_docs_example__.spec | object | `{}` | Raw ECK `spec` block rendered as-is. |
+| beats.__helm_docs_example__.status | object | `{}` | Optional raw `status` block for fixtures/tests. |
+| commonAnnotations | object | `{}` | Extra annotations applied to every rendered resource. |
+| commonLabels | object | `{}` | Extra labels applied to every rendered resource. |
+| elasticmapsservers | object | `{"__helm_docs_example__":{"annotations":{},"apiVersion":"maps.k8s.elastic.co/v1alpha1","labels":{},"name":"documentation-placeholder","namespace":"documentation-placeholder","spec":{},"status":{}}}` | ElasticMapsServer resources keyed by resource name. |
+| elasticmapsservers.__helm_docs_example__.annotations | object | `{}` | Additional annotations merged with common annotations. |
+| elasticmapsservers.__helm_docs_example__.apiVersion | string | `"maps.k8s.elastic.co/v1alpha1"` | Optional apiVersion override for this single resource. |
+| elasticmapsservers.__helm_docs_example__.labels | object | `{}` | Additional labels merged with chart and common labels. |
+| elasticmapsservers.__helm_docs_example__.name | string | `"documentation-placeholder"` | Optional explicit metadata.name override. |
+| elasticmapsservers.__helm_docs_example__.namespace | string | `"documentation-placeholder"` | Optional namespace override. Defaults to `.Release.Namespace`. |
+| elasticmapsservers.__helm_docs_example__.spec | object | `{}` | Raw ECK `spec` block rendered as-is. |
+| elasticmapsservers.__helm_docs_example__.status | object | `{}` | Optional raw `status` block for fixtures/tests. |
+| elasticsearches | object | `{"__helm_docs_example__":{"annotations":{},"apiVersion":"elasticsearch.k8s.elastic.co/v1","labels":{},"name":"documentation-placeholder","namespace":"documentation-placeholder","spec":{},"status":{}}}` | Elasticsearch resources keyed by resource name. |
+| elasticsearches.__helm_docs_example__.annotations | object | `{}` | Additional annotations merged with common annotations. |
+| elasticsearches.__helm_docs_example__.apiVersion | string | `"elasticsearch.k8s.elastic.co/v1"` | Optional apiVersion override for this single resource. |
+| elasticsearches.__helm_docs_example__.labels | object | `{}` | Additional labels merged with chart and common labels. |
+| elasticsearches.__helm_docs_example__.name | string | `"documentation-placeholder"` | Optional explicit metadata.name override. |
+| elasticsearches.__helm_docs_example__.namespace | string | `"documentation-placeholder"` | Optional namespace override. Defaults to `.Release.Namespace`. |
+| elasticsearches.__helm_docs_example__.spec | object | `{}` | Raw ECK `spec` block rendered as-is. |
+| elasticsearches.__helm_docs_example__.status | object | `{}` | Optional raw `status` block for fixtures/tests. |
+| enabled | bool | `true` | Enable nuc-elk chart rendering. |
+| enterprisesearches | object | `{"__helm_docs_example__":{"annotations":{},"apiVersion":"enterprisesearch.k8s.elastic.co/v1","labels":{},"name":"documentation-placeholder","namespace":"documentation-placeholder","spec":{},"status":{}}}` | EnterpriseSearch resources keyed by resource name. |
+| enterprisesearches.__helm_docs_example__.annotations | object | `{}` | Additional annotations merged with common annotations. |
+| enterprisesearches.__helm_docs_example__.apiVersion | string | `"enterprisesearch.k8s.elastic.co/v1"` | Optional apiVersion override for this single resource. |
+| enterprisesearches.__helm_docs_example__.labels | object | `{}` | Additional labels merged with chart and common labels. |
+| enterprisesearches.__helm_docs_example__.name | string | `"documentation-placeholder"` | Optional explicit metadata.name override. |
+| enterprisesearches.__helm_docs_example__.namespace | string | `"documentation-placeholder"` | Optional namespace override. Defaults to `.Release.Namespace`. |
+| enterprisesearches.__helm_docs_example__.spec | object | `{}` | Raw ECK `spec` block rendered as-is. |
+| enterprisesearches.__helm_docs_example__.status | object | `{}` | Optional raw `status` block for fixtures/tests. |
+| generic | object | `{"annotations":{},"labels":{}}` | Shared metadata and templating values compatible with nxs-universal-chart. |
+| generic.annotations | object | `{}` | Annotations merged into every rendered resource. |
+| generic.labels | object | `{}` | Labels merged into every rendered resource. |
+| global | object | `{}` | Compatibility values inherited from umbrella charts. |
+| kibanas | object | `{"__helm_docs_example__":{"annotations":{},"apiVersion":"kibana.k8s.elastic.co/v1","labels":{},"name":"documentation-placeholder","namespace":"documentation-placeholder","spec":{},"status":{}}}` | Kibana resources keyed by resource name. |
+| kibanas.__helm_docs_example__.annotations | object | `{}` | Additional annotations merged with common annotations. |
+| kibanas.__helm_docs_example__.apiVersion | string | `"kibana.k8s.elastic.co/v1"` | Optional apiVersion override for this single resource. |
+| kibanas.__helm_docs_example__.labels | object | `{}` | Additional labels merged with chart and common labels. |
+| kibanas.__helm_docs_example__.name | string | `"documentation-placeholder"` | Optional explicit metadata.name override. |
+| kibanas.__helm_docs_example__.namespace | string | `"documentation-placeholder"` | Optional namespace override. Defaults to `.Release.Namespace`. |
+| kibanas.__helm_docs_example__.spec | object | `{}` | Raw ECK `spec` block rendered as-is. |
+| kibanas.__helm_docs_example__.status | object | `{}` | Optional raw `status` block for fixtures/tests. |
+| logstashes | object | `{"__helm_docs_example__":{"annotations":{},"apiVersion":"logstash.k8s.elastic.co/v1alpha1","labels":{},"name":"documentation-placeholder","namespace":"documentation-placeholder","spec":{},"status":{}}}` | Logstash resources keyed by resource name. |
+| logstashes.__helm_docs_example__.annotations | object | `{}` | Additional annotations merged with common annotations. |
+| logstashes.__helm_docs_example__.apiVersion | string | `"logstash.k8s.elastic.co/v1alpha1"` | Optional apiVersion override for this single resource. |
+| logstashes.__helm_docs_example__.labels | object | `{}` | Additional labels merged with chart and common labels. |
+| logstashes.__helm_docs_example__.name | string | `"documentation-placeholder"` | Optional explicit metadata.name override. |
+| logstashes.__helm_docs_example__.namespace | string | `"documentation-placeholder"` | Optional namespace override. Defaults to `.Release.Namespace`. |
+| logstashes.__helm_docs_example__.spec | object | `{}` | Raw ECK `spec` block rendered as-is. |
+| logstashes.__helm_docs_example__.status | object | `{}` | Optional raw `status` block for fixtures/tests. |
+| nameOverride | string | `""` | Override the default chart label name if needed. |
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+## Representative Values Files
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+- [values.yaml](values.yaml): minimal defaults that render no resources
+- [values.yaml.example](values.yaml.example): representative fixture covering all supported resource types
+- [tests/smokes/fixtures/example.values.yaml](tests/smokes/fixtures/example.values.yaml): smoke-test fixture
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+## Testing
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+The repository uses three test layers:
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+- `tests/units/` for `helm-unittest` suites and backward-compatibility checks
+- `tests/smokes/` for render-path smoke scenarios
+- `tests/e2e/` for local kind-based Helm install checks against real ECK CRDs
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+Representative local commands:
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+```bash
+helm lint . -f tests/smokes/fixtures/example.values.yaml
+helm unittest -f 'tests/units/*_test.yaml' .
+sh tests/units/backward_compatibility_test.sh
+python3 tests/smokes/run/smoke.py
+make test-e2e
+```
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+Detailed test documentation is available in [docs/TESTS.MD](docs/TESTS.MD).
 
-## License
-For open source projects, say how it is licensed.
+Local setup instructions for the development and test toolchain are available in [docs/DEPENDENCY.md](docs/DEPENDENCY.md).
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+The `e2e` layer is intentionally kept out of GitLab CI and is expected to be run locally through [Makefile](Makefile) or directly via [tests/e2e/test-e2e.sh](tests/e2e/test-e2e.sh).
+
+## Notes
+
+- Keep the chart API versions aligned with the ECK CRDs installed in the cluster.
+- This chart renders custom resources only and does not install CRDs.
+
+## Repository Layout
+
+| Path | Purpose |
+|------|---------|
+| [Chart.yaml](Chart.yaml) | Chart metadata. |
+| [values.yaml](values.yaml) | Minimal default values and `helm-docs` source comments. |
+| [values.schema.json](values.schema.json) | JSON schema for values validation. |
+| [docs/README.md.gotmpl](docs/README.md.gotmpl) | Template used by `helm-docs` to build `README.md`. |
+| [.pre-commit-config.yaml](.pre-commit-config.yaml) | Local hooks, including automatic `helm-docs` generation on commit. |
+| [templates/](templates) | ECK custom resource templates. |
+| [tests/units/](tests/units) | Compact Helm unit suites and backward compatibility checks. |
+| [tests/e2e/](tests/e2e) | Local kind-based end-to-end installation checks. |
+| [tests/smokes/](tests/smokes) | Smoke scenarios for render validation. |
+| [docs/DEPENDENCY.md](docs/DEPENDENCY.md) | Local dependency installation guide for development and tests. |
+| [docs/TESTS.MD](docs/TESTS.MD) | Detailed testing documentation. |

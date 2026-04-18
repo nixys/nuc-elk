@@ -1,0 +1,164 @@
+nameOverride: elk-platform
+
+commonLabels:
+  managed-by-layer: dependency
+
+commonAnnotations:
+  source-chart: nuc-elk
+
+generic:
+  labels:
+    platform: observability
+  annotations:
+    owner: platform-team
+  domain: example.org
+
+elasticsearches:
+  logging:
+    labels:
+      component: elasticsearch
+    spec:
+      version: 9.2.0
+      nodeSets:
+        - name: default
+          count: 1
+          config:
+            node.store.allow_mmap: false
+  analytics:
+    namespace: elastic-analytics
+    spec:
+      version: 9.2.0
+      nodeSets:
+        - name: hot
+          count: 1
+
+kibanas:
+  logging-ui:
+    labels:
+      component: kibana
+    spec:
+      version: 9.2.0
+      count: 1
+      elasticsearchRef:
+        name: logging
+  analytics-ui:
+    namespace: elastic-analytics
+    spec:
+      version: 9.2.0
+      count: 1
+      elasticsearchRef:
+        name: analytics
+
+apmservers:
+  platform-apm:
+    labels:
+      component: apm
+    spec:
+      version: 9.2.0
+      count: 1
+      elasticsearchRef:
+        name: logging
+      kibanaRef:
+        name: logging-ui
+  edge-apm:
+    namespace: elastic-analytics
+    spec:
+      version: 9.2.0
+      count: 1
+      elasticsearchRef:
+        name: analytics
+
+beats:
+  filebeat:
+    labels:
+      component: beat
+    spec:
+      type: filebeat
+      version: 9.2.0
+      elasticsearchRef:
+        name: logging
+      config:
+        filebeat.inputs:
+          - type: filestream
+            paths:
+              - /var/log/*.log
+  metricbeat:
+    namespace: elastic-analytics
+    spec:
+      type: metricbeat
+      version: 9.2.0
+      elasticsearchRef:
+        name: analytics
+
+agents:
+  fleet-agent:
+    labels:
+      component: agent
+    spec:
+      version: 9.2.0
+      mode: fleet
+      kibanaRef:
+        name: logging-ui
+      fleetServerEnabled: true
+  standalone-agent:
+    namespace: elastic-analytics
+    spec:
+      version: 9.2.0
+      mode: standalone
+      elasticsearchRefs:
+        - name: analytics
+      config:
+        agent.monitoring.enabled: true
+
+enterprisesearches:
+  search-main:
+    labels:
+      component: enterprise-search
+    spec:
+      version: 9.2.0
+      count: 1
+      elasticsearchRef:
+        name: logging
+  search-analytics:
+    namespace: elastic-analytics
+    spec:
+      version: 9.2.0
+      count: 1
+      elasticsearchRef:
+        name: analytics
+
+elasticmapsservers:
+  maps-main:
+    labels:
+      component: maps
+    spec:
+      version: 9.2.0
+      count: 1
+      elasticsearchRef:
+        name: logging
+  maps-analytics:
+    namespace: elastic-analytics
+    spec:
+      version: 9.2.0
+      count: 1
+      elasticsearchRef:
+        name: analytics
+
+logstashes:
+  ingest-main:
+    labels:
+      component: logstash
+    spec:
+      version: 9.2.0
+      count: 1
+      elasticsearchRefs:
+        - clusterName: logging
+          name: logging
+  ingest-analytics:
+    namespace: elastic-analytics
+    spec:
+      version: 9.2.0
+      count: 1
+      elasticsearchRefs:
+        - clusterName: analytics
+          name: analytics

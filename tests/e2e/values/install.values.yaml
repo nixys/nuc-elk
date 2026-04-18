@@ -1,0 +1,35 @@
+nameOverride: e2e
+
+generic:
+  labels:
+    test-suite: e2e
+  annotations:
+    test-suite: e2e
+
+elasticsearches:
+  e2e-logging:
+    spec:
+      version: 9.2.0
+      nodeSets:
+        - name: default
+          count: 1
+          config:
+            node.store.allow_mmap: false
+
+kibanas:
+  e2e-kibana:
+    spec:
+      version: 9.2.0
+      count: 1
+      elasticsearchRef:
+        name: e2e-logging
+
+apmservers:
+  e2e-apm:
+    spec:
+      version: 9.2.0
+      count: 1
+      elasticsearchRef:
+        name: e2e-logging
+      kibanaRef:
+        name: e2e-kibana

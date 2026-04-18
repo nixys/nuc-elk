@@ -1,0 +1,154 @@
+nameOverride: elk-platform
+
+commonLabels:
+  managed-by-layer: dependency
+
+commonAnnotations:
+  source-chart: nuc-elk
+
+generic:
+  labels:
+    platform: observability
+  annotations:
+    owner: platform-team
+
+agents:
+  fleet-agent:
+    namespace: observability
+    labels:
+      component: agent
+    spec:
+      version: 9.2.0
+      mode: fleet
+      kibanaRef:
+        name: logging-ui
+      fleetServerEnabled: true
+  standalone-agent:
+    spec:
+      version: 9.2.0
+      mode: standalone
+      elasticsearchRefs:
+        - name: logging
+
+apmservers:
+  platform-apm:
+    labels:
+      component: apm
+    spec:
+      version: 9.2.0
+      count: 1
+      elasticsearchRef:
+        name: logging
+      kibanaRef:
+        name: logging-ui
+  edge-apm:
+    namespace: observability
+    spec:
+      version: 9.2.0
+      count: 2
+      elasticsearchRef:
+        name: analytics
+
+beats:
+  filebeat:
+    labels:
+      component: beat
+    spec:
+      type: filebeat
+      version: 9.2.0
+      elasticsearchRef:
+        name: logging
+  metricbeat:
+    namespace: observability
+    spec:
+      type: metricbeat
+      version: 9.2.0
+      elasticsearchRef:
+        name: analytics
+
+elasticsearches:
+  logging:
+    labels:
+      component: elasticsearch
+    spec:
+      version: 9.2.0
+      nodeSets:
+        - name: default
+          count: 1
+  analytics:
+    namespace: observability
+    spec:
+      version: 9.2.0
+      nodeSets:
+        - name: hot
+          count: 1
+
+elasticmapsservers:
+  maps-main:
+    labels:
+      component: maps
+    spec:
+      version: 9.2.0
+      count: 1
+      elasticsearchRef:
+        name: logging
+  maps-edge:
+    namespace: observability
+    spec:
+      version: 9.2.0
+      count: 2
+      elasticsearchRef:
+        name: analytics
+
+enterprisesearches:
+  search-main:
+    labels:
+      component: enterprise-search
+    spec:
+      version: 9.2.0
+      count: 1
+      elasticsearchRef:
+        name: logging
+  search-edge:
+    namespace: observability
+    spec:
+      version: 9.2.0
+      count: 1
+      elasticsearchRef:
+        name: analytics
+
+kibanas:
+  logging-ui:
+    labels:
+      component: kibana
+    spec:
+      version: 9.2.0
+      count: 1
+      elasticsearchRef:
+        name: logging
+  analytics-ui:
+    namespace: observability
+    spec:
+      version: 9.2.0
+      count: 1
+      elasticsearchRef:
+        name: analytics
+
+logstashes:
+  ingest-main:
+    labels:
+      component: logstash
+    spec:
+      version: 9.2.0
+      count: 1
+      elasticsearchRefs:
+        - clusterName: logging
+          name: logging
+  ingest-edge:
+    namespace: observability
+    spec:
+      version: 9.2.0
+      count: 1
+      elasticsearchRefs:
+        - clusterName: analytics
+          name: analytics
